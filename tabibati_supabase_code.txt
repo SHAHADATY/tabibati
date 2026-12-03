@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>طبيبتي | TABIBATI</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--teal:#087f82;--teal-light:#e9f8f6;--pink:#e8759a;--dark:#23464b;--gray:#71888b;--white:#fff}
+body{font-family:Tahoma,Arial,sans-serif;background:#f4fbfa;color:var(--dark);line-height:1.8}
+button,select,input,textarea{font-family:inherit}button{cursor:pointer;border:0}
+header{background:#fff;padding:15px 6%;border-bottom:1px solid #e3eeee}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:20px}
+.logo{font-size:26px;font-weight:bold;color:var(--teal)}.logo span{color:var(--pink)}
+.navlinks{display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+.navlinks button{background:transparent;color:var(--dark);font-weight:bold}
+.primary{background:var(--teal);color:#fff;padding:12px 20px;border-radius:12px}
+.primary:hover{background:#066c70}.secondary{background:#fff;color:var(--teal);border:1px solid #d8e9e9;padding:10px 17px;border-radius:10px}
+main{max-width:1200px;margin:auto;padding:25px 20px 50px}.page{display:none}.page.active{display:block}
+.hero{background:linear-gradient(120deg,#e6f8f5,#fff1f6);border-radius:25px;padding:40px;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:30px}
+.hero h1{font-size:40px;line-height:1.5;margin-bottom:15px}.hero h1 span{color:var(--teal)}
+.hero p{color:var(--gray);margin-bottom:20px}
+.hero-image{height:300px;border-radius:20px;background:linear-gradient(rgba(8,127,130,.08),rgba(232,117,154,.1)),url("https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=1000&q=80") center/cover}
+.section{margin-top:40px}.section-title{margin-bottom:20px}.section-title h2{font-size:25px}.section-title p{color:var(--gray)}
+.specialties{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.specialty-card{background:#fff;border:1px solid #e0eeee;border-radius:18px;padding:25px 15px;text-align:center;transition:.2s;cursor:pointer}
+.specialty-card:hover{transform:translateY(-5px);box-shadow:0 10px 25px #087f8215}
+.specialty-card .icon{font-size:35px}.specialty-card h3{margin:10px 0}.specialty-card p{color:var(--gray);font-size:13px}
+.search-box{background:#fff;padding:22px;border-radius:18px;border:1px solid #e0eeee;display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:15px;align-items:end}
+.field label{display:block;margin-bottom:7px;font-weight:bold}
+.field select,.field input,.field textarea{width:100%;padding:12px;border:1px solid #dceaea;border-radius:10px;background:#fff;outline:none}
+.field textarea{min-height:90px;resize:vertical}.field select:focus,.field input:focus,.field textarea:focus{border-color:var(--teal)}
+.centers-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.center-card{background:#fff;border:1px solid #e0eeee;border-radius:18px;padding:20px}
+.center-card h3{margin:10px 0}.center-card p{color:var(--gray);margin:5px 0}
+.badge{display:inline-block;background:#e8f7f4;color:var(--teal);padding:4px 10px;border-radius:20px;font-size:12px;margin:3px}
+.badge.pink{background:#fff0f5;color:#bc5379}.card-buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}
+.card-buttons button{padding:9px 13px;border-radius:9px}.view-btn{background:var(--teal);color:#fff}.call-btn{background:#e9f8f5;color:var(--teal)}
+.page-banner{background:linear-gradient(120deg,#e7f8f5,#fff1f6);padding:25px;border-radius:20px;margin-bottom:20px}
+.page-banner h1{margin-bottom:5px}.page-banner p{color:var(--gray)}.back-btn{margin-bottom:15px}
+.details-box,.about-box{background:#fff;border:1px solid #e0eeee;border-radius:20px;padding:25px}
+.doctor-box{background:#f8fcfb;border:1px solid #e0eeee;border-radius:15px;padding:15px;margin:15px 0}
+.empty{background:#fff;border:1px dashed #c9dfdf;border-radius:15px;padding:25px;text-align:center;color:var(--gray)}
+footer{text-align:center;padding:25px;color:var(--gray);border-top:1px solid #e0eeee}
+.toast{position:fixed;bottom:20px;left:20px;right:20px;max-width:500px;margin:auto;background:#23464b;color:#fff;padding:15px 20px;border-radius:12px;display:none;z-index:999;text-align:center}
+.muted{color:var(--gray);font-size:13px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+hr{border:0;border-top:1px solid #e5eeee;margin:22px 0}
+@media(max-width:850px){.hero{grid-template-columns:1fr}.specialties{grid-template-columns:repeat(2,1fr)}.centers-grid{grid-template-columns:repeat(2,1fr)}.search-box{grid-template-columns:1fr 1fr}}
+@media(max-width:550px){.hero{padding:25px}.hero h1{font-size:29px}.hero-image{height:220px}.centers-grid,.search-box,.form-grid{grid-template-columns:1fr}.nav{align-items:flex-start;flex-direction:column}.navlinks{gap:10px}.navlinks button{font-size:12px}}
+</style>
+</head>
+<body>
+<header><div class="nav">
+<div class="logo">طبيبتي <span>♥</span></div>
+<div class="navlinks">
+<button onclick="goHome()">الرئيسية</button><button onclick="openSearch()">البحث</button>
+<button class="primary" onclick="showPage('register')">تسجيل مركز</button>
+</div></div></header>
+<main>
+<section id="home" class="page active">
+<div class="hero"><div>
+<h1>الرعاية النسائية<br><span>أقرب ليكِ.. وأسهل ليكِ</span></h1>
+<p>ساعدي نفسك في الوصول إلى طبيبات ومراكز صحة المرأة والولادة في ولايتك ومحليتك.</p>
+<button class="primary" onclick="openSearch()">ابحثي عن مركز الآن</button>
+</div><div class="hero-image"></div></div>
+<section class="section"><div class="section-title"><h2>اختاري التخصص</h2><p>اضغطي على التخصص للبحث عن مركز</p></div><div class="specialties" id="specialties"></div></section>
+<section class="section"><div class="section-title"><h2>ابحثي حسب موقعك</h2><p>اختاري الولاية والمحلية</p></div>
+<div class="search-box">
+<div class="field"><label>الولاية</label><select id="homeState" onchange="updateLocalities('homeState','homeLocality')"><option value="">اختاري الولاية</option></select></div>
+<div class="field"><label>المحلية</label><select id="homeLocality"><option value="">كل محليات الولاية</option></select></div>
+<button class="primary" onclick="searchHome()">عرض المراكز</button>
+</div></section>
+<section class="section"><div class="section-title"><h2>مراكز مقترحة</h2><p>المراكز المسجلة والفعّالة في المنصة</p></div><div class="centers-grid" id="homeCenters"><div class="empty">جاري تحميل المراكز...</div></div></section>
+<section class="section"><div class="about-box"><h2>عن طبيبتي</h2><p>طبيبتي منصة تهدف إلى تسهيل وصول المرأة إلى الطبيبات والمراكز المتخصصة في صحة المرأة، من خلال البحث حسب التخصص والولاية والمحلية.</p></div></section>
+</section>
+
+<section id="searchPage" class="page">
+<button class="secondary back-btn" onclick="goHome()">← رجوع</button>
+<div class="page-banner"><h1 id="searchHeading">البحث عن مركز</h1><p id="searchDescription">اختاري التخصص والموقع للعثور على مركز مناسب.</p></div>
+<div class="search-box">
+<div class="field"><label>التخصص</label><select id="searchSpecialty"><option value="">كل التخصصات</option></select></div>
+<div class="field"><label>الولاية</label><select id="searchState" onchange="updateLocalities('searchState','searchLocality')"><option value="">كل الولايات</option></select></div>
+<div class="field"><label>المحلية</label><select id="searchLocality"><option value="">كل المحليات</option></select></div>
+<button class="primary" onclick="performSearch()">بحث</button>
+</div>
+<section class="section"><div class="section-title"><h2>نتائج البحث</h2><p id="resultsCount"></p></div><div class="centers-grid" id="searchResults"></div></section>
+</section>
+
+<section id="detailsPage" class="page"><button class="secondary back-btn" onclick="backToSearch()">← رجوع للنتائج</button><div id="detailsContent"></div></section>
+
+<section id="register" class="page">
+<button class="secondary back-btn" onclick="goHome()">← رجوع</button>
+<div class="page-banner"><h1>تسجيل مركز طبي</h1><p>أنشئي حساباً أو سجّلي الدخول، ثم أرسلي بيانات المركز ومستند الإثبات للمراجعة.</p></div>
+<div class="about-box">
+<h3>أولاً: حساب المسؤولة عن المركز</h3><p class="muted">استخدمي بريداً إلكترونياً يمكنك الوصول إليه. لن يُنشر بريدك في صفحة المركز.</p><br>
+<div class="form-grid">
+<div class="field"><label>البريد الإلكتروني</label><input type="email" id="authEmail" placeholder="name@example.com" autocomplete="email"></div>
+<div class="field"><label>كلمة المرور</label><input type="password" id="authPassword" placeholder="6 أحرف على الأقل" autocomplete="current-password"></div>
+</div><br>
+<div class="card-buttons"><button class="primary" onclick="signUp()">إنشاء حساب</button><button class="secondary" onclick="signIn()">تسجيل الدخول</button><button class="secondary" onclick="signOut()">تسجيل الخروج</button></div>
+<p id="authStatus" class="muted" style="margin-top:10px">لم يتم التحقق من تسجيل الدخول بعد.</p>
+<hr>
+<h3>ثانياً: بيانات المركز</h3><br>
+<div class="form-grid">
+<div class="field"><label>اسم المركز *</label><input id="regName" placeholder="اسم المركز"></div>
+<div class="field"><label>اسم المسؤولة *</label><input id="regManager" placeholder="اسم المسؤولة"></div>
+<div class="field"><label>رقم الهاتف *</label><input id="regPhone" placeholder="رقم التواصل"></div>
+<div class="field"><label>رقم واتساب</label><input id="regWhatsapp" placeholder="رقم واتساب (اختياري)"></div>
+<div class="field"><label>الولاية *</label><select id="regState" onchange="updateLocalities('regState','regLocality')"><option value="">اختاري الولاية</option></select></div>
+<div class="field"><label>المحلية *</label><select id="regLocality"><option value="">اختاري المحلية</option></select></div>
+</div><br>
+<div class="field"><label>العنوان</label><input id="regAddress" placeholder="العنوان بالتفصيل"></div><br>
+<div class="field"><label>نبذة عن المركز</label><textarea id="regDescription" placeholder="الخدمات والتخصصات المتوفرة"></textarea></div><br>
+<div class="field"><label>مستند إثبات النشاط أو الترخيص *</label><input type="file" id="regProof" accept=".pdf,.jpg,.jpeg,.png,.webp"><p class="muted">الملفات المسموحة: PDF أو صور. الحد الأقصى 10 ميجابايت.</p></div><br>
+<button class="primary" onclick="registerCenter()">إرسال طلب التسجيل</button>
+<p class="muted" style="margin-top:12px">سيظل الطلب قيد المراجعة حتى تتم مراجعته من الإدارة. إرسال الطلب لا يعني اعتماد المركز.</p>
+</div>
+</section>
+</main>
+<footer>طبيبتي TABIBATI | أقرب ليكِ.. وأسهل ليكِ</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+const SUPABASE_URL = "https://pyfysrkbrhevfmxswfuw.supabase.co";
+const SUPABASE_KEY = "sb_publishable_vKdEZQ31n-XTLMUADHhyuQ_t4wNNf1-";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const BUCKET_NAME = "center-documents";
+
+const specialtyFallback = [
+ {code:"fertility",name:"تأخر الإنجاب",icon:"🌷",description:"متابعة الخصوبة وتأخر الإنجاب"},
+ {code:"pregnancy",name:"الحمل والولادة",icon:"🤰",description:"متابعة الحمل والولادة"},
+ {code:"gynecology",name:"أمراض النساء",icon:"🩺",description:"الفحوصات والعناية النسائية"},
+ {code:"ultrasound",name:"الأشعة والسونار",icon:"💗",description:"خدمات السونار والأشعة"}
+];
+
+let states=[], localities=[], specialties=[], centers=[], doctors=[], currentUser=null, lastResults=[];
+const $ = id => document.getElementById(id);
+const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nameOf = row => row?.name_ar || row?.name || row?.title || "بدون اسم";
+const idOf = row => String(row?.id ?? "");
+
+function toast(message){
+ const el=$("toast"); el.textContent=message; el.style.display="block";
+ clearTimeout(window.toastTimer); window.toastTimer=setTimeout(()=>el.style.display="none",4000);
+}
+function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ $(id).classList.add("active"); window.scrollTo({top:0,behavior:"smooth"});
+}
+function goHome(){showPage("home")}
+function backToSearch(){showPage("searchPage")}
+function fillSelect(id, rows, firstLabel){
+ const el=$(id); el.innerHTML="";
+ const first=document.createElement("option"); first.value=""; first.textContent=firstLabel; el.appendChild(first);
+ rows.forEach(row=>{const o=document.createElement("option");o.value=idOf(row);o.textContent=nameOf(row);el.appendChild(o)});
+}
+function updateLocalities(stateSelectId, localitySelectId){
+ const stateId=$(stateSelectId).value;
+ const list=localities.filter(x=>String(x.state_id)===String(stateId));
+ fillSelect(localitySelectId,list,stateId?"كل محليات الولاية":"كل المحليات");
+}
+function renderSpecialties(){
+ const box=$("specialties"); box.innerHTML="";
+ specialties.forEach((s,i)=>{
+  const key=String(s.id ?? s.code ?? i);
+  const icon=s.icon || specialtyFallback[i]?.icon || "🩺";
+  box.insertAdjacentHTML("beforeend",`<div class="specialty-card" onclick="openSpecialty('${safe(key)}')"><div class="icon">${icon}</div><h3>${safe(nameOf(s))}</h3><p>${safe(s.description || specialtyFallback[i]?.description || "")}</p></div>`);
+ });
+ fillSelect("searchSpecialty",specialties,"كل التخصصات");
+}
+function specialtyLabel(id){
+ const s=specialties.find(x=>String(x.id)===String(id));
+ return s?nameOf(s):"";
+}
+function doctorsFor(centerId){return doctors.filter(d=>String(d.center_id)===String(centerId))}
+function renderCenters(containerId,list){
+ const box=$(containerId);
+ if(!list.length){box.innerHTML='<div class="empty">ما لقينا مراكز مطابقة. جربي تغيير التخصص أو الموقع.</div>';return}
+ box.innerHTML="";
+ list.forEach(c=>{
+  const ds=doctorsFor(c.id);
+  const labels=[...new Set(ds.map(d=>specialtyLabel(d.specialty_id)).filter(Boolean))];
+  const stateName=nameOf(states.find(x=>String(x.id)===String(c.state_id)));
+  const localityName=nameOf(localities.find(x=>String(x.id)===String(c.locality_id)));
+  const docText=ds.length?ds.map(d=>nameOf(d)).join("، "):"لم تُضف بيانات الطبيبات بعد";
+  const badges=labels.map(n=>`<span class="badge">${safe(n)}</span>`).join("");
+  box.insertAdjacentHTML("beforeend",`<div class="center-card">
+   <span class="badge">${safe(stateName)}</span><span class="badge pink">${safe(localityName)}</span>
+   <h3>${safe(nameOf(c))}</h3><p>👩‍⚕️ ${safe(docText)}</p><p>📍 ${safe(c.address || localityName+" - "+stateName)}</p>
+   <div>${badges}</div><div class="card-buttons">
+   <button class="view-btn" onclick="openDetails('${safe(c.id)}')">تفاصيل المركز</button>
+   ${c.phone?`<a class="call-btn" style="padding:9px 13px;border-radius:9px;text-decoration:none" href="tel:${safe(c.phone)}">اتصال</a>`:""}
+   ${c.whatsapp?`<a class="call-btn" style="padding:9px 13px;border-radius:9px;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${safe(String(c.whatsapp).replace(/\D/g,''))}">واتساب</a>`:""}
+   </div></div>`);
+ });
+}
+async function loadReferenceData(){
+ const [s,l,sp]=await Promise.all([
+  supabaseClient.from("states").select("*").order("id"),
+  supabaseClient.from("localities").select("*").order("id"),
+  supabaseClient.from("specialties").select("*").order("id")
+ ]);
+ if(s.error) throw new Error("تعذر تحميل الولايات: "+s.error.message);
+ if(l.error) throw new Error("تعذر تحميل المحليات: "+l.error.message);
+ states=s.data||[]; localities=l.data||[];
+ specialties=(sp.error || !sp.data?.length)?specialtyFallback:sp.data;
+ ["homeState","searchState","regState"].forEach(id=>fillSelect(id,states,"اختاري الولاية"));
+ renderSpecialties();
+}
+async function loadCenters(){
+ const result=await supabaseClient.from("centers").select("*").eq("is_active",true).order("name_ar");
+ if(result.error) throw new Error("تعذر تحميل المراكز: "+result.error.message);
+ centers=result.data||[];
+ if(centers.length){
+  const ids=centers.map(c=>c.id);
+  const d=await supabaseClient.from("doctors").select("*").in("center_id",ids).eq("is_active",true);
+  if(d.error) console.warn("تعذر تحميل بيانات الطبيبات:",d.error.message);
+  doctors=d.data||[];
+ }else doctors=[];
+ renderCenters("homeCenters",centers.slice(0,6));
+}
+async function refreshAuth(){
+ const {data,error}=await supabaseClient.auth.getUser();
+ currentUser=data?.user||null;
+ $("authStatus").textContent=currentUser?"تم تسجيل الدخول: "+currentUser.email:"لم يتم تسجيل الدخول.";
+ return currentUser;
+}
+async function init(){
+ try{
+  await loadReferenceData();
+  await loadCenters();
+  await refreshAuth();
+ }catch(e){
+  console.error(e);toast(e.message||"حدث خطأ أثناء تحميل البيانات");
+  $("homeCenters").innerHTML='<div class="empty">تعذر تحميل البيانات حالياً. راجعي اتصال الإنترنت وصلاحيات Supabase.</div>';
+ }
+}
+function openSearch(){
+ $("searchHeading").textContent="البحث عن مركز";
+ $("searchDescription").textContent="اختاري التخصص والولاية والمحلية للعثور على مركز مناسب.";
+ $("searchSpecialty").value="";$("searchState").value="";
+ updateLocalities("searchState","searchLocality");performSearch();showPage("searchPage");
+}
+function openSpecialty(key){
+ $("searchSpecialty").value=key;
+ const s=specialties.find(x=>String(x.id??x.code)===String(key));
+ $("searchHeading").textContent="مراكز تخصص "+(s?nameOf(s):"");
+ $("searchDescription").textContent="اختاري الولاية والمحلية للبحث عن المراكز.";
+ $("searchState").value="";updateLocalities("searchState","searchLocality");
+ performSearch();showPage("searchPage");
+}
+function searchHome(){
+ $("searchSpecialty").value="";
+ $("searchState").value=$("homeState").value;
+ updateLocalities("searchState","searchLocality");
+ $("searchLocality").value=$("homeLocality").value;
+ $("searchHeading").textContent="نتائج البحث حسب الموقع";
+ performSearch();showPage("searchPage");
+}
+function performSearch(){
+ const specialty=$("searchSpecialty").value,state=$("searchState").value,locality=$("searchLocality").value;
+ lastResults=centers.filter(c=>{
+  const ds=doctorsFor(c.id);
+  const specialtyMatch=!specialty || ds.some(d=>String(d.specialty_id)===String(specialty));
+  return specialtyMatch && (!state||String(c.state_id)===String(state)) && (!locality||String(c.locality_id)===String(locality));
+ });
+ $("resultsCount").textContent="عدد النتائج: "+lastResults.length+" مركز";
+ renderCenters("searchResults",lastResults);
+}
+function openDetails(id){
+ const c=centers.find(x=>String(x.id)===String(id));if(!c)return;
+ const stateName=nameOf(states.find(x=>String(x.id)===String(c.state_id)));
+ const localityName=nameOf(localities.find(x=>String(x.id)===String(c.locality_id)));
+ const ds=doctorsFor(c.id);
+ const doctorsHTML=ds.length?ds.map(d=>`<div class="doctor-box"><h3>${safe(nameOf(d))}</h3><p>${safe(specialtyLabel(d.specialty_id))}</p>${d.qualifications?`<p>${safe(d.qualifications)}</p>`:""}${d.experience_years!=null?`<p>الخبرة: ${safe(d.experience_years)} سنة</p>`:""}</div>`).join(""):'<div class="empty">لا توجد بيانات طبيبات منشورة لهذا المركز حالياً.</div>';
+ $("detailsContent").innerHTML=`<div class="details-box"><span class="badge">${safe(stateName)}</span><span class="badge pink">${safe(localityName)}</span><h1>${safe(nameOf(c))}</h1><p>📍 ${safe(c.address||localityName+" - "+stateName)}</p>${c.description?`<p>${safe(c.description)}</p>`:""}<h2 style="margin-top:20px">الطبيبات</h2>${doctorsHTML}<div class="card-buttons">${c.phone?`<a class="call-btn" style="padding:9px 13px;border-radius:9px;text-decoration:none" href="tel:${safe(c.phone)}">اتصال</a>`:""}${c.whatsapp?`<a class="call-btn" style="padding:9px 13px;border-radius:9px;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${safe(String(c.whatsapp).replace(/\D/g,''))}">واتساب</a>`:""}</div></div>`;
+ showPage("detailsPage");
+}
+async function signUp(){
+ const email=$("authEmail").value.trim(),password=$("authPassword").value;
+ if(!email||password.length<6){toast("أدخلي بريداً صحيحاً وكلمة مرور من 6 أحرف على الأقل");return}
+ const {data,error}=await supabaseClient.auth.signUp({email,password});
+ if(error){toast(error.message);return}
+ await refreshAuth();
+ toast(data.session?"تم إنشاء الحساب وتسجيل الدخول":"تم إنشاء الحساب. راجعي بريدك لتأكيد الحساب إذا طُلب منك ذلك.");
+}
+async function signIn(){
+ const email=$("authEmail").value.trim(),password=$("authPassword").value;
+ const {error}=await supabaseClient.auth.signInWithPassword({email,password});
+ if(error){toast(error.message);return}
+ await refreshAuth();toast("تم تسجيل الدخول بنجاح");
+}
+async function signOut(){
+ const {error}=await supabaseClient.auth.signOut();
+ if(error){toast(error.message);return}
+ await refreshAuth();toast("تم تسجيل الخروج");
+}
+async function registerCenter(){
+ const user=await refreshAuth();
+ if(!user){toast("سجّلي الدخول أولاً قبل إرسال الطلب");return}
+ const name=$("regName").value.trim(),manager=$("regManager").value.trim(),phone=$("regPhone").value.trim();
+ const stateId=$("regState").value,localityId=$("regLocality").value,file=$("regProof").files[0];
+ if(!name||!manager||!phone||!stateId||!localityId||!file){toast("أكملي الحقول المطلوبة وأرفقي مستند الإثبات");return}
+ if(file.size>10*1024*1024){toast("حجم الملف أكبر من 10 ميجابايت");return}
+ const ext=(file.name.split(".").pop()||"").toLowerCase();
+ if(!["pdf","jpg","jpeg","png","webp"].includes(ext)){toast("نوع الملف غير مسموح");return}
+ const path=`${user.id}/${crypto.randomUUID()}.${ext}`;
+ const upload=await supabaseClient.storage.from(BUCKET_NAME).upload(path,file,{upsert:false,contentType:file.type||undefined});
+ if(upload.error){toast("فشل رفع المستند: "+upload.error.message);return}
+ const payload={
+  user_id:user.id,center_name:name,manager_name:manager,
+  state_id:Number(stateId),locality_id:Number(localityId),
+  address:$("regAddress").value.trim()||null,
+  phone,whatsapp:$("regWhatsapp").value.trim()||null,
+  description:$("regDescription").value.trim()||null,
+  proof_document_path:path
+ };
+ const result=await supabaseClient.from("center_registration_requests").insert(payload);
+ if(result.error){
+  console.error(result.error);
+  toast("تم رفع المستند لكن تعذر حفظ الطلب: "+result.error.message+" — احتفظي بالملف وأعيدي المحاولة أو تواصلي مع الإدارة.");
+  return;
+ }
+ ["regName","regManager","regPhone","regWhatsapp","regAddress","regDescription","regProof"].forEach(id=>$(id).value="");
+ $("regState").value="";updateLocalities("regState","regLocality");
+ toast("تم إرسال طلبك بنجاح، وسيظهر للإدارة للمراجعة.");
+}
+init();
+</script>
+</body>
+</html>
